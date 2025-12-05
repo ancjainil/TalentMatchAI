@@ -31,6 +31,11 @@ class Settings(BaseSettings):
     top_k: int = Field(default=6, ge=1, le=20)
     metadata_filter_keys: List[str] = Field(default_factory=lambda: ["role", "seniority", "location"])
 
+    # Job sources (optional)
+    adzuna_app_id: str | None = None
+    adzuna_app_key: str | None = None
+    adzuna_country: str = Field(default="us", description="Two-letter country code for Adzuna API")
+
 
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:

@@ -43,6 +43,35 @@ class MatchResponse(BaseModel):
     cover_letter: str = Field(default="")
 
 
+class JobItem(BaseModel):
+    """Job listing details."""
+
+    title: str
+    company: str
+    location: str | None = None
+    url: str
+    posted_at: str | None = None
+    similarity: float | None = None
+    snippet: str | None = None
+
+
+class JobSearchRequest(BaseModel):
+    """Request body for job search + ranking."""
+
+    resume_text: str
+    query: str = Field(default="", description="Optional free-text query/keywords")
+    days: int = Field(default=1, ge=1, le=30, description="Look-back window in days")
+    limit: int = Field(default=60, ge=1, le=200, description="Max jobs to return")
+
+
+class JobSearchResponse(BaseModel):
+    """Response with ranked jobs."""
+
+    total_fetched: int
+    total_returned: int
+    jobs: List[JobItem]
+
+
 class HealthResponse(BaseModel):
     """Health endpoint response."""
 

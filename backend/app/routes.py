@@ -3,8 +3,15 @@ from fastapi import APIRouter, HTTPException
 
 from .config import get_settings
 from .graph.workflow import TalentMatchGraph
-from .schemas import HealthResponse, MatchRequest, MatchResponse
+from .schemas import (
+    HealthResponse,
+    JobSearchRequest,
+    JobSearchResponse,
+    MatchRequest,
+    MatchResponse,
+)
 from .services.rag import RAGService, get_vector_store, init_llm
+from .services import jobs as job_service
 
 settings = get_settings()
 router = APIRouter()
@@ -43,3 +50,14 @@ async def match_candidates(payload: MatchRequest) -> MatchResponse:
         return MatchResponse(**result)
     except Exception as exc:  # noqa: BLE001
         raise HTTPException(status_code=500, detail=f"Pipeline failed: {exc}") from exc
+
+
+@router.post("/jobs/search", response_model=JobSearchResponse)
+async def search_jobs(payload: JobSearchRequest) -> JobSearchResponse:
+    """Fetch recent jobs and rank them against the resume."""
+    try:
+        jobs = job_service.fetch_jobs(query=payload.query, days=payload.days, limit=payload.limit)
+        ranked = job_service.rank_jobs(resume_text=payload.resume_text, jobs=jobs, settings=settings)
+        return JobSearchResponse(total_fetched=len(jobs), total_returned=len(ranked), jobs=ranked)
+    except Exception as exc:  # noqa: BLE001
+        raise HTTPException(status_code=500, detail=f"Job search failed: {exc}") from exc

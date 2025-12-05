@@ -4,6 +4,7 @@ import Link from "next/link";
 
 const navItems = [
   { href: "/analyze", label: "Analyze fit" },
+  { href: "/jobs", label: "Jobs finder" },
   { href: "/tools", label: "Tools & history" },
 ];
 
